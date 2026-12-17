@@ -24,7 +24,15 @@ const VERCEL_ORIGIN = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL
 // Basic CORS headers for frontend-backend communication.
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin && (origin === CLIENT_URL || (VERCEL_ORIGIN && origin === VERCEL_ORIGIN))) {
+  const hostOriginHttps = req.headers.host ? `https://${req.headers.host}` : '';
+  const hostOriginHttp = req.headers.host ? `http://${req.headers.host}` : '';
+  if (
+    origin &&
+    (origin === CLIENT_URL ||
+      origin === hostOriginHttps ||
+      origin === hostOriginHttp ||
+      (VERCEL_ORIGIN && origin === VERCEL_ORIGIN))
+  ) {
     res.header('Access-Control-Allow-Origin', origin);
   } else {
     res.header('Access-Control-Allow-Origin', CLIENT_URL);

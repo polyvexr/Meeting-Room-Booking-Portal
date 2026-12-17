@@ -85,15 +85,15 @@ cd client && npm run dev
 
 Open `http://localhost:5173` in your browser.
 
-## Deploying to Vercel (Single Deployment)
+## Deploying to Vercel (Multi-Service Project)
 
-This repository includes [vercel.json](vercel.json) and [api/index.js](api/index.js) to deploy both the React Vite frontend and Express API in a single Vercel project, with SPA fallback rewrites so refreshing nested routes (e.g. `/employee/rooms/...`) does not return `404`.
+This repository uses Vercel Services ([vercel.json](vercel.json)) to deploy `client` (Vite SPA) and `server` (Express API) together under a single Vercel project and domain, with [client/vercel.json](client/vercel.json) handling SPA fallback rewrites so reloading nested routes does not return `404`.
 
-1. Import the repository into Vercel (leave the Root Directory as `.`).
+1. Import the repository into Vercel (keep the Root Directory as `.`).
 2. Add the following Environment Variables in Vercel Project Settings:
    - `MONGO_URI` — your MongoDB Atlas connection string
    - `JWT_SECRET` — a strong random secret for signing JWT tokens
-3. Deploy. Vercel will install both `server` and `client` dependencies, build `client/dist`, serve `/api/*` via `api/index.js`, and rewrite all non-API routes to `/index.html`.
+3. Deploy (or test locally with `vercel dev`). Public `/api/*` requests route to the `server` service, and all other routes route to the `client` service.
 
 ## Sample Login Credentials (Seeded)
 
