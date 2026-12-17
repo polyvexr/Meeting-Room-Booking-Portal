@@ -87,7 +87,7 @@ Open `http://localhost:5173` in your browser.
 
 ## Deploying to Vercel (Multi-Service Project)
 
-This repository uses Vercel Services ([vercel.json](vercel.json)) to deploy `client` (Vite SPA) and `server` (Express API) together under a single Vercel project and domain, with [client/vercel.json](client/vercel.json) handling SPA fallback rewrites so reloading nested routes does not return `404`.
+This repository uses Vercel Services ([vercel.json](vercel.json)) to deploy `client` (Vite SPA) and `server` (Express API) together under a single Vercel project and domain, including SPA fallback rewrites (`"path": "/index.html"`) so reloading nested routes does not return `404`.
 
 1. Import the repository into Vercel (keep the Root Directory as `.`).
 2. Add the following Environment Variables in Vercel Project Settings:
