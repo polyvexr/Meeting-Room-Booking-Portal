@@ -19,10 +19,16 @@ const bookingRoutes = require('./routes/bookingRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+const VERCEL_ORIGIN = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '';
 
 // Basic CORS headers for frontend-backend communication.
 app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', CLIENT_URL);
+  const origin = req.headers.origin;
+  if (origin && (origin === CLIENT_URL || (VERCEL_ORIGIN && origin === VERCEL_ORIGIN))) {
+    res.header('Access-Control-Allow-Origin', origin);
+  } else {
+    res.header('Access-Control-Allow-Origin', CLIENT_URL);
+  }
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
   res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') {
@@ -32,6 +38,12 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json());
+
+// Ensure MongoDB is connected on serverless cold starts before handling API requests.
+app.use('/api', async (req, res, next) => {
+  await connectDB();
+  next();
+});
 
 app.get('/api/health', (req, res) => {
   const dbStates = {
@@ -67,4 +79,8 @@ async function startServer() {
   });
 }
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;
