@@ -3,6 +3,7 @@ const path = require('path');
 const express = require('express');
 const mongoose = require('mongoose');
 const connectDB = require('./config/db');
+const { getLastConnectionError } = require('./config/db');
 
 const envPath = path.join(__dirname, '.env');
 if (fs.existsSync(envPath)) {
@@ -47,9 +48,16 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 
-// Ensure MongoDB is connected on serverless cold starts before handling API requests.
+// Ensure MongoDB is connected before handling API requests instead of buffering for 10s.
 app.use('/api', async (req, res, next) => {
-  await connectDB();
+  const connected = await connectDB();
+  if (!connected && req.path !== '/health') {
+    return res.status(503).json({
+      message:
+        getLastConnectionError() ||
+        'Database connection unavailable. Check MONGO_URI and MongoDB Atlas IP Access List.',
+    });
+  }
   next();
 });
 
@@ -61,10 +69,14 @@ app.get('/api/health', (req, res) => {
     3: 'disconnecting',
   };
 
+  const database = dbStates[mongoose.connection.readyState] || 'unknown';
+  const dbError = getLastConnectionError();
+
   res.status(200).json({
     status: 'ok',
     message: 'Meeting Room Booking Portal API is running',
-    database: dbStates[mongoose.connection.readyState] || 'unknown',
+    database,
+    ...(database !== 'connected' && dbError ? { databaseError: dbError } : {}),
     timestamp: new Date().toISOString(),
   });
 });
